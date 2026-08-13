@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>F1 Analysis | Pit Wall Dashboard</title>
+    <!-- Custom SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/api/static/mainicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="api/static/style.css" />
+  </head>
+  <body>
+    <!-- TOP LIVE SESSION COUNTDOWN TICKER -->
+    <div class="session-ticker" id="sessionTicker">
+      <div class="ticker-left">
+        <div class="live-pulse-dot"></div>
+        <div class="ticker-label">Next Up:</div>
+        <div class="ticker-grand-prix" id="tickerGrandPrix">
+          Loading schedule...
+        </div>
+      </div>
+      <div class="ticker-countdown" id="tickerCountdown">--D --H --M --S</div>
+    </div>
+
+    <!-- ANALYSIS VIEW -->
+    <div id="pageAnalysis" class="page-view active">
+      <div class="analysis-grid">
+        <!-- Panel 1: Driver Selection Sidebar & Race History Display -->
+        <div class="analysis-panel driver-analysis-wrapper">
+          <div class="sidebar-header">
+            <div class="sidebar-title">
+              🏎️ 2026 <span>Driver Season</span> History
+            </div>
+          </div>
+          <div class="analysis-split-layout">
+            <!-- Sidebar with list of drivers -->
+            <div class="analysis-driver-sidebar" id="analysisDriverList">
+              <div
+                style="
+                  padding: 12px;
+                  color: var(--f1-text-muted);
+                  font-size: 0.8rem;
+                  text-align: center;
+                "
+              >
+                Loading drivers...
+              </div>
+            </div>
+            <!-- Main history display panel -->
+            <div class="analysis-history-content" id="driverHistoryContent">
+              <div class="empty-history-state">
+                <div style="font-size: 2rem; margin-bottom: 8px">📊</div>
+                <div
+                  style="
+                    font-weight: 700;
+                    color: var(--f1-text);
+                    margin-bottom: 4px;
+                  "
+                >
+                  Select a Driver
+                </div>
+                <div style="color: var(--f1-text-muted); font-size: 0.85rem">
+                  Click on any driver from the left sidebar to view their
+                  complete race-by-race progression for the 2026 season.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Deep Telemetry & Pace Analysis Assistant -->
+        <div class="analysis-panel">
+          <div class="sidebar-header">
+            <div class="sidebar-title">
+              📈 AI <span>Pace & Strategy</span> Breakdown
+            </div>
+          </div>
+          <div
+            class="chat-container"
+            style="height: 100%; border: none; border-radius: 0"
+          >
+            <div class="header">
+              <div class="header-title">
+                ⚡ <span>FastF1</span> Deep Insights
+              </div>
+            </div>
+            <div class="chat-box" id="analysisChatBox">
+              <div class="message bot-message">
+                <div class="telemetry-status">
+                  <span>ANALYSIS ENGINE ACTIVE</span>
+                </div>
+                <div class="bot-content">
+                  Ask specific pace queries like
+                  <em
+                    >"Analyze Max Verstappen's stint degradation in Monaco"</em
+                  >
+                  or request stint speed evaluations.
+                </div>
+              </div>
+            </div>
+            <div class="input-area">
+              <input
+                type="text"
+                id="analysisUserInput"
+                placeholder="Ask about race pace, tire degradation, or sector analysis..."
+                onkeydown="if(event.key==='Enter') sendAnalysisMessage()"
+              />
+              <button class="send-btn" onclick="sendAnalysisMessage()">
+                Analyze
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING GLASSMORPHISM BOTTOM NAVIGATION BAR -->
+    <div class="bottom-nav-bar">
+      <button class="nav-btn" onclick="location.href='index.html'">
+        Pit Wall Dashboard
+      </button>
+      <button class="nav-btn active" onclick="location.href='analysis.html'">
+        Analysis
+      </button>
+    </div>
+
+    <script src="api/static/script.js"></script>
+  </body>
+</html>

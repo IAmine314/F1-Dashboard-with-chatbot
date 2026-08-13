@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>F1 Telemetry & News Hub | Pit Wall Dashboard</title>
+    <!-- Custom SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/api/static/mainicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="api/static/style.css" />
+  </head>
+  <body>
+    <!-- TOP LIVE SESSION COUNTDOWN TICKER -->
+    <div class="session-ticker" id="sessionTicker">
+      <div class="ticker-left">
+        <div class="live-pulse-dot"></div>
+        <div class="ticker-label">Next Up:</div>
+        <div class="ticker-grand-prix" id="tickerGrandPrix">
+          Loading schedule...
+        </div>
+      </div>
+      <div class="ticker-countdown" id="tickerCountdown">--D --H --M --S</div>
+    </div>
+
+    <!-- MAIN PIT WALL DASHBOARD -->
+    <div id="pageDashboard" class="page-view active">
+      <div class="dashboard-layout">
+        <!-- Left Panel: Standings -->
+        <div class="sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-title">🏆 <span>2026</span> Standings</div>
+            <button class="btn-small" onclick="loadStandings()">🔄</button>
+          </div>
+          <div class="standings-toggle-bar">
+            <button
+              id="tabDrivers"
+              class="toggle-tab active"
+              onclick="switchStandingsType('drivers')"
+            >
+              Drivers
+            </button>
+            <button
+              id="tabConstructors"
+              class="toggle-tab"
+              onclick="switchStandingsType('constructors')"
+            >
+              Teams
+            </button>
+          </div>
+          <div class="scroll-list" id="standingsContainer">
+            <div
+              style="
+                padding: 16px;
+                text-align: center;
+                color: var(--f1-text-muted);
+                font-size: 0.8rem;
+              "
+            >
+              Loading standings...
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Split Area -->
+        <div class="middle-container">
+          <div class="track-viewer-card">
+            <div class="track-viewer-header">
+              <div class="track-title">
+                🏁 <span id="selectedTrackName">SELECT A RACE</span>
+              </div>
+              <div class="track-header-actions">
+                <span
+                  style="
+                    font-size: 0.72rem;
+                    font-family: 'JetBrains Mono', monospace;
+                    color: var(--f1-cyan);
+                  "
+                  id="selectedTrackRound"
+                  >ROUND --</span
+                >
+                <button
+                  id="headerResultsBtn"
+                  class="results-trigger-btn"
+                  style="display: none"
+                  title="Ask Gemini for Race Results"
+                  onclick="triggerActiveRaceResults()"
+                >
+                  📊
+                </button>
+              </div>
+            </div>
+            <div class="track-body">
+              <div class="track-svg-container" id="trackSvgContainer">
+                <div style="color: var(--f1-text-muted); font-size: 0.85rem">
+                  Click any race on the calendar to load layout
+                </div>
+              </div>
+              <div class="track-details-pill" id="trackDetailsPill">
+                <div class="track-detail-item">
+                  <span class="track-detail-label">Location</span>
+                  <span class="track-detail-val" id="detailLocation">--</span>
+                </div>
+                <div class="track-detail-item">
+                  <span class="track-detail-label">Country</span>
+                  <span class="track-detail-val" id="detailCountry">--</span>
+                </div>
+                <div class="track-detail-item">
+                  <span class="track-detail-label">Date</span>
+                  <span class="track-detail-val" id="detailDate">--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chatbot Assistant -->
+          <div class="chat-container">
+            <div class="shift-lights" id="shiftLights">
+              <div class="led"></div>
+              <div class="led"></div>
+              <div class="led"></div>
+              <div class="led"></div>
+              <div class="led"></div>
+              <div class="led"></div>
+              <div class="led"></div>
+              <div class="led"></div>
+            </div>
+
+            <div class="header">
+              <div class="header-title">🏎️ <span>F1</span> Telemetry AI</div>
+              <button class="btn-small" onclick="clearChat()">🗑️ Clear</button>
+            </div>
+
+            <div class="chat-box" id="chatBox">
+              <div class="message bot-message">
+                <div class="telemetry-status">
+                  <span>SYSTEM ONLINE // 2026 SEASON</span>
+                </div>
+                <div class="bot-content">
+                  Welcome! Toggle between Drivers and Teams standings on the
+                  left, or select a circuit map above to inspect telemetry.
+                </div>
+              </div>
+            </div>
+
+            <div class="input-area">
+              <input
+                type="text"
+                id="userInput"
+                placeholder="Ask about race results, driver standings, or telemetry..."
+                onkeydown="if(event.key==='Enter') sendMessage()"
+              />
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Race Calendar -->
+        <div class="sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-title">📅 <span>2026</span> Calendar</div>
+            <button class="btn-small" onclick="loadCalendar()">🔄</button>
+          </div>
+          <div class="scroll-list" id="calendarContainer">
+            <div
+              style="
+                padding: 16px;
+                text-align: center;
+                color: var(--f1-text-muted);
+                font-size: 0.8rem;
+              "
+            >
+              Loading race schedule...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING GLASSMORPHISM BOTTOM NAVIGATION BAR -->
+    <div class="bottom-nav-bar">
+      <button class="nav-btn active" onclick="location.href='index.html'">
+        Pit Wall Dashboard
+      </button>
+      <button class="nav-btn" onclick="location.href='analysis.html'">
+        Analysis
+      </button>
+    </div>
+
+    <script src="api/static/script.js"></script>
+  </body>
+</html>
